@@ -14,37 +14,18 @@
 
 int	check_map_format(char *file)
 {
-	int		len;
-	int		i;
-	char	*format;
-	int		fd;
+	const char	suffix[] = ".fdf";
+	size_t		len;
+	int			fd;
 
-	fd = open(file, O_RDONLY);
-	if (open_err(fd))
+	len = strlen(file);
+	if (len < sizeof(suffix) - 1
+		|| strcmp(file + len - (sizeof(suffix) - 1), suffix) != 0)
 		return (1);
-	format = ".fdf";
-	i = ft_strlen(format);
-	len = ft_strlen(file);
-	while (--i >= 0)
-	{
-		len--;
-		if (file[len] != format[i])
-		{
-			close(fd);
-			return (1);
-		}
-	}
-	close(fd);
-	return (0);
-}
-
-int	open_err(int fd)
-{
+	fd = open_map(file);
 	if (fd < 0)
-	{
-		close(fd);
 		return (1);
-	}
+	close(fd);
 	return (0);
 }
 

@@ -16,11 +16,11 @@ void	map_z_height(t_fdf *fdf)
 {
 	int	i;
 	int	j;
-	int	max_val;
-	int	min_val;
+	float	max_val;
+	float	min_val;
 
-	max_val = INT_MIN;
-	min_val = INT_MAX;
+	max_val = -INFINITY;
+	min_val = INFINITY;
 	i = -1;
 	while (++i < fdf->height)
 	{
@@ -70,8 +70,8 @@ void	find_map_edges(t_fdf *fdf)
 void	calc_offset(t_fdf *fdf)
 {
 	find_center(fdf);
-	fdf->offset_x = ((fdf->win_w - PADDING * 2 - fdf->menu_w) / 2) \
-	- fdf->cx + fdf->menu_w + PADDING;
+	fdf->offset_x = ((fdf->canvas_w - PADDING * 2) / 2) \
+	- fdf->cx + PADDING;
 	fdf->offset_y = ((fdf->win_h - PADDING * 2) / 2) - fdf->cy \
 	+ PADDING;
 }

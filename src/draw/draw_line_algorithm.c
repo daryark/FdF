@@ -24,7 +24,7 @@ static unsigned int	interpolate_color(int i_curr, t_map p0, t_map p1)
 
 	cur_clr_slope = 0.0;
 	if (p0.x != p1.x && (int)p0.color != (int)p1.color)
-		cur_clr_slope = (float)(i_curr - p0.x) / (float)(p1.x - p0.x);
+		cur_clr_slope = fminf(1, fmaxf(0, (i_curr - p0.x) / (p1.x - p0.x)));
 	r = (int)(((int)p0.color >> 16 & 0xff) + \
 		(((int)p1.color >> 16 & 0xff) - ((int)p0.color >> 16 & 0xff)) \
 		* cur_clr_slope);
@@ -38,25 +38,34 @@ static unsigned int	interpolate_color(int i_curr, t_map p0, t_map p1)
 static void	draw_line_pixels(t_map a, t_map b, t_fdf *fdf, int swap)
 {
 	int				d_value;
+	float			minor;
+	float			start;
+	float			end;
 	unsigned int	cur_clr;
 	int				i;
 
 	if (a.x > b.x)
 		swap_points(&a, &b);
+	if (a.x == b.x)
+		return ;
+	start = fmaxf(0, floorf(a.x));
+	end = fminf(b.x, swap ? fdf->win_h : fdf->canvas_w);
+	if (start >= end)
+		return ;
 	fdf->slope = (float)(b.y - a.y) / (float)(b.x - a.x);
-	i = a.x;
-	while (i < b.x)
+	i = (int)start;
+	while (i < end)
 	{
-		d_value = (int)(a.y + (fdf->slope * (i - a.x)));
-		cur_clr = interpolate_color(i, a, b);
-		if ((i >= fdf->menu_w && i < fdf->win_w
-				&& d_value >= 0 && d_value < fdf->win_h)
-			&& !swap)
-			my_mlx_pixel_put(fdf->img, i - fdf->menu_w, d_value, cur_clr);
-		else if (d_value >= fdf->menu_w && d_value < fdf->win_w
-			&& i >= 0 && i < fdf->win_h
-			&& swap)
-			my_mlx_pixel_put(fdf->img, d_value - fdf->menu_w, i, cur_clr);
+		minor = a.y + fdf->slope * (i - a.x);
+		if (minor >= 0 && minor < (swap ? fdf->canvas_w : fdf->win_h))
+		{
+			d_value = (int)minor;
+			cur_clr = interpolate_color(i, a, b);
+			if (swap)
+				my_mlx_pixel_put(fdf->img, d_value, i, cur_clr);
+			else
+				my_mlx_pixel_put(fdf->img, i, d_value, cur_clr);
+		}
 		i++;
 	}
 }
@@ -65,7 +74,7 @@ static void	draw_line_pixels(t_map a, t_map b, t_fdf *fdf, int swap)
 // point is of struct t_map that has x and y coordinates
 void	draw_line_algorithm(t_map a, t_map b, t_fdf *fdf)
 {
-	if (ft_abs(b.x - a.x) < ft_abs(b.y - a.y))
+	if (fabsf(b.x - a.x) < fabsf(b.y - a.y))
 	{
 		ft_fswap(&a.x, &a.y);
 		ft_fswap(&b.x, &b.y);

@@ -17,6 +17,9 @@
 //events and event masks
 # ifdef LINUX
 #  include <X11/X.h>
+#  include <X11/keysym.h>
+#  define HK_SUPER_L        XK_Super_L
+#  define HK_SUPER_R        XK_Super_R
 #  define HK_Z              122
 #  define HK_X              120
 #  define HK_Y              121
@@ -43,6 +46,8 @@
 // #  define MOUSE_WHEEL_MASK  Button3MotionMask
 // #  define MOUSE_MOVE_MASK   MouseMoveMask
 # else
+#  define HK_SUPER_L        259
+#  define HK_SUPER_R        260
 #  define HK_Z              6
 #  define HK_X              7
 #  define HK_Y              16

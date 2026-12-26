@@ -18,17 +18,21 @@ void	adjust_zoom(t_fdf *fdf)
 	float	potential_zoom_y;
 
 	find_map_edges(fdf);
-	potential_zoom_x = (float)(fdf->win_w - PADDING * 2 - fdf->menu_w) / \
-	(float)fdf->edge.real_w;
-	potential_zoom_y = (float)(fdf->win_h - PADDING * 2) / \
-	(float)fdf->edge.real_h;
+	if (fdf->edge.real_w == 0 && fdf->edge.real_h == 0)
+		return ;
+	potential_zoom_x = INFINITY;
+	potential_zoom_y = INFINITY;
+	if (fdf->edge.real_w > 0)
+		potential_zoom_x = (fdf->canvas_w - PADDING * 2) / fdf->edge.real_w;
+	if (fdf->edge.real_h > 0)
+		potential_zoom_y = (fdf->win_h - PADDING * 2) / fdf->edge.real_h;
 	if (potential_zoom_x < potential_zoom_y)
 		fdf->zoom *= potential_zoom_x;
 	else
 		fdf->zoom *= potential_zoom_y;
 	if (fdf->zoom < 0)
 	{
-		ft_putendl_fd("Error calculating zoom", 2);
+		fputs("Error calculating zoom\n", stderr);
 		clean_all(fdf);
 		exit(EXIT_FAILURE);
 	}
@@ -46,6 +50,7 @@ void	transform_map(t_fdf *fdf)
 	int	i;
 	int	j;
 
+	prepare_rotation(fdf);
 	i = -1;
 	while (++i < fdf->height)
 	{

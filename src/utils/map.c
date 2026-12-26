@@ -12,74 +12,92 @@
 
 #include "../../fdf.h"
 
-//init the empty map
-void	init_map(t_fdf *fdf)
+int	open_map(char *file)
 {
-	int		i;
-	int		j;
+	struct stat	info;
+	int			fd;
 
-	fdf->map = malloc(sizeof(t_map *) * fdf->height);
+	fd = open(file, O_RDONLY | O_NONBLOCK);
+	if (fd < 0)
+		return (-1);
+	if (fstat(fd, &info) == -1 || !S_ISREG(info.st_mode))
+	{
+		close(fd);
+		return (-1);
+	}
+	return (fd);
+}
+
+int	init_map(t_fdf *fdf)
+{
+	int	i;
+	int	j;
+
+	fdf->map = calloc(fdf->height, sizeof(t_map *));
 	if (!fdf->map)
-		return ;
+		return (0);
 	i = -1;
 	while (++i < fdf->height)
 	{
-		j = 0;
-		fdf->map[i] = malloc(sizeof(t_map) * fdf->width);
-		if (is_alloc_err_cleaner(fdf->map[i], fdf))
-			return ;
+		fdf->map[i] = calloc(fdf->width, sizeof(t_map));
+		if (!fdf->map[i])
+			return (0);
 		j = -1;
 		while (++j < fdf->width)
-		{
-			fdf->map[i][j].color = (unsigned int)(-1);
-			fdf->map[i][j].val = 0;
-		}
+			fdf->map[i][j] = (t_map){.x = j, .y = i, .color = (unsigned int)-1};
 	}
+	return (1);
 }
-//(unsigned int)(-1) leads to be the largest value of unsigned int
-// after type cast, so the hex color can't be that high =>
-// if it stays (unsigned int)(-1), point doesn't exist. 
 
 void	fill_point(char *str_point, t_fdf *fdf, int x, int y)
 {
-	char	**point_arr;
+	char	*comma;
 
-	point_arr = ft_split(str_point, ',');
-	fdf->map[y][x].val = ft_atoi(point_arr[0]);
-	fdf->map[y][x].color = ft_set_color(point_arr[1]);
-	free_lines(point_arr);
-	fdf->map[y][x].x = x;
-	fdf->map[y][x].y = y;
+	comma = strchr(str_point, ',');
+	fdf->map[y][x].val = strtol(str_point, NULL, 10);
+	fdf->map[y][x].color = ft_set_color(comma && comma[1] ? comma + 1 : NULL);
 }
 
-//count width in first line
-//then get hight from amount of other lines returned
-void	map_size(char *file, t_fdf *fdf)
+static int	row_width(char *line)
+{
+	int	i;
+	int	width;
+
+	i = 0;
+	width = 0;
+	while (line[i] && line[i] != '\r' && line[i] != '\n')
+	{
+		if (line[i] != ' ' && line[i] != '\t'
+			&& (i == 0 || line[i - 1] == ' ' || line[i - 1] == '\t'))
+			width++;
+		i++;
+	}
+	return (width);
+}
+
+int	map_size(char *file, t_fdf *fdf)
 {
 	char	*line;
 	int		fd;
-	int		i;
+	int		width;
+	int		ok;
 
-	fd = open(file, O_RDONLY);
-	if (open_err(fd))
-		return ;
+	fd = open_map(file);
+	if (fd < 0)
+		return (0);
 	line = get_next_line(fd);
-	if (!line)
-		exit(ft_printf(RED "Not valid file\n" RE));
-	i = -1;
-	while (line[++i])
+	while (line)
 	{
-		if ((line[i] == ' ' && line[i - 1] != ' ')
-			|| (line[i] != ' ' && !line[i + 1]))
-			fdf->width++;
-	}
-	while (line != NULL)
-	{
+		width = row_width(line);
+		if (width > fdf->width)
+			fdf->width = width;
 		fdf->height++;
 		free(line);
 		line = get_next_line(fd);
 	}
+	ok = (errno == 0 && fdf->width > 0 && fdf->height > 0);
 	close(fd);
+	return (ok);
 }
 
 void	reset_map(t_fdf *fdf)
@@ -101,27 +119,20 @@ void	reset_map(t_fdf *fdf)
 	}
 }
 
-void	map_dup(t_fdf *fdf)
+int	map_dup(t_fdf *fdf)
 {
-	int		i;
-	int		j;
+	int	i;
 
-	fdf->map_orig = malloc(sizeof(t_map *) * fdf->height);
-	if (is_alloc_err_cleaner(fdf->map_orig, fdf))
-		return ;
+	fdf->map_orig = calloc(fdf->height, sizeof(t_map *));
+	if (!fdf->map_orig)
+		return (0);
 	i = -1;
 	while (++i < fdf->height)
 	{
 		fdf->map_orig[i] = malloc(sizeof(t_map) * fdf->width);
-		if (is_alloc_err_cleaner(fdf->map_orig[i], fdf))
-			return ;
-		j = -1;
-		while (++j < fdf->width)
-		{
-			fdf->map_orig[i][j].color = fdf->map[i][j].color;
-			fdf->map_orig[i][j].val = fdf->map[i][j].val;
-			fdf->map_orig[i][j].x = fdf->map[i][j].x;
-			fdf->map_orig[i][j].y = fdf->map[i][j].y;
-		}
+		if (!fdf->map_orig[i])
+			return (0);
+		memcpy(fdf->map_orig[i], fdf->map[i], sizeof(t_map) * fdf->width);
 	}
+	return (1);
 }

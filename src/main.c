@@ -12,35 +12,59 @@
 
 #include "../fdf.h"
 
-//if the map is not equal width * hight
-//=> not existing node will leave color hex as -1!
-void	parse_file(char *file, t_fdf *fdf)
+static int	parse_row(char *line, t_fdf *fdf, int row)
 {
-	int		i;
-	int		j;
-	char	*line;
-	char	**line_arr;
-	int		fd;
+	char	*end;
+	int		col;
 
-	fd = open(file, O_RDONLY);
-	if (open_err(fd))
-		return ;
-	init_map(fdf);
-	if (!fdf->map)
-		return ;
-	i = -1;
-	while (fdf->height > ++i)
+	col = 0;
+	while (*line)
+	{
+		while (*line == ' ' || *line == '\t')
+			line++;
+		if (!*line || *line == '\r' || *line == '\n')
+			break ;
+		if (col >= fdf->width)
+			return (0);
+		end = line;
+		while (*end && *end != ' ' && *end != '\t'
+			&& *end != '\r' && *end != '\n')
+			end++;
+		if (*end == ' ' || *end == '\t')
+			*end++ = '\0';
+		else
+			*end = '\0';
+		fill_point(line, fdf, col++, row);
+		line = end;
+	}
+	return (1);
+}
+
+int	parse_file(char *file, t_fdf *fdf)
+{
+	char	*line;
+	int		fd;
+	int		row;
+	int		ok;
+
+	fd = open_map(file);
+	if (fd < 0)
+		return (0);
+	ok = init_map(fdf);
+	row = 0;
+	while (ok)
 	{
 		line = get_next_line(fd);
 		if (!line)
 			break ;
-		line_arr = ft_split(line, ' ');
+		ok = (row < fdf->height && parse_row(line, fdf, row));
+		row++;
 		free(line);
-		j = -1;
-		while (line_arr[++j])
-			fill_point(line_arr[j], fdf, j, i);
-		free_lines(line_arr);
 	}
+	ok = (ok && errno == 0 && row == fdf->height);
+	gnl_clear(fd);
+	close(fd);
+	return (ok);
 }
 
 static void	set_window_size(t_fdf *fdf)
@@ -71,13 +95,11 @@ int	ft_process(char	*file)
 	t_fdf	fdf;
 
 	set_default_values(&fdf);
-	map_size(file, &fdf);
-	parse_file(file, &fdf);
-	if (!fdf.map)
+	if (!map_size(file, &fdf) || !parse_file(file, &fdf) || !map_dup(&fdf))
+	{
+		clean_all(&fdf);
 		return (1);
-	map_dup(&fdf);
-	if (!fdf.map_orig)
-		return (1);
+	}
 	map_z_height(&fdf);
 	fdf.mlx = mlx_init();
 	if (is_alloc_err_cleaner(fdf.mlx, &fdf))
@@ -86,6 +108,7 @@ int	ft_process(char	*file)
 	fdf.menu_h = minf(MENU_H, fdf.win_h);
 	fdf.menu_h = minf(fdf.menu_h, maxf(1, fdf.win_w / 2) * MENU_H / MENU_W);
 	fdf.menu_w = maxf(1, MENU_W * fdf.menu_h / MENU_H);
+	fdf.canvas_w = fdf.win_w - fdf.menu_w;
 	transform_map(&fdf);
 	zoom_map_to_win_size(&fdf);
 	center_map(&fdf);
@@ -97,14 +120,20 @@ int	ft_process(char	*file)
 
 int	main(int argc, char **argv)
 {
-	if (argc == 2)
+	if (argc != 2)
 	{
-		if (check_map_format(argv[1]))
-			exit(ft_printf(RED "Wrong format and/or permissions\n" RE));
-		if (ft_process(argv[1]))
-			exit(ft_printf(RED "Error in process\n" RE));
+		fputs(YELLOW "Add file to read from!\n" RE, stderr);
+		return (EXIT_FAILURE);
 	}
-	else
-		exit(ft_printf(YELLOW "Add file to read from!\n" RE, 2));
-	return (0);
+	if (check_map_format(argv[1]))
+	{
+		fputs(RED "Wrong format and/or permissions\n" RE, stderr);
+		return (EXIT_FAILURE);
+	}
+	if (ft_process(argv[1]))
+	{
+		fputs(RED "Error in process\n" RE, stderr);
+		return (EXIT_FAILURE);
+	}
+	return (EXIT_SUCCESS);
 }

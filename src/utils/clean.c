@@ -20,7 +20,6 @@ void	free_map(t_map **map, int height)
 	while (i < height && map[i])
 		free(map[i++]);
 	free(map);
-	map = NULL;
 }
 
 void	destroy_img(t_fdf *fdf)
@@ -42,22 +41,13 @@ void	clean_all(t_fdf *fdf)
 		mlx_destroy_window(fdf->mlx, fdf->window);
 	if (fdf->mlx)
 	{
-		(void)fdf->mlx;
+#ifdef LINUX
+		mlx_destroy_display(fdf->mlx);
+#endif
 		free(fdf->mlx);
 	}
 	if (fdf->map)
 		free_map(fdf->map, fdf->height);
 	if (fdf->map_orig)
 		free_map(fdf->map_orig, fdf->height);
-}
-
-void	free_lines( char **line_arr)
-{
-	int	i;
-
-	i = -1;
-	while (line_arr[++i])
-		free(line_arr[i]);
-	free(line_arr);
-	line_arr = NULL;
 }

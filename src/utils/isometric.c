@@ -33,29 +33,41 @@ static void	do_iso_one_axis(t_map *p, float mat[3][3])
 	p->val = tmpx * mat[2][0] + tmpy * mat[2][1] + tmpz * mat[2][2];
 }
 
-void	do_isometric(t_map *p, t_fdf *fdf)
+void	prepare_rotation(t_fdf *fdf)
 {
 	float	a_x;
 	float	a_y;
 	float	a_z;
 
+	a_x = fdf->angle_x;
+	a_y = fdf->angle_y;
+	a_z = fdf->angle_z;
 	if (fdf->pressed.ortho)
 	{
 		a_x = 90;
 		a_y = 0;
 		a_z = 0;
 	}
-	else
-	{
-		a_x = fdf->angle_x;
-		a_y = fdf->angle_y;
-		a_z = fdf->angle_z;
-	}
 	angles_to_rad(&a_x, &a_y, &a_z);
-	do_iso_one_axis(p, (float [3][3]){{1, 0, 0}, \
-		{0, cos(a_x), -sin(a_x)}, {0, sin(a_x), cos(a_x)}});
-	do_iso_one_axis(p, (float [3][3]){{cos(a_y), 0, sin(a_y)}, \
-		{0, 1, 0}, {-sin(a_y), 0, cos(a_y)}});
-	do_iso_one_axis(p, (float [3][3]){{cos(a_z), -sin(a_z), 0}, \
-		{sin(a_z), cos(a_z), 0}, {0, 0, 1}});
+	fdf->rotation_sin[0] = sin(a_x);
+	fdf->rotation_sin[1] = sin(a_y);
+	fdf->rotation_sin[2] = sin(a_z);
+	fdf->rotation_cos[0] = cos(a_x);
+	fdf->rotation_cos[1] = cos(a_y);
+	fdf->rotation_cos[2] = cos(a_z);
+}
+
+void	do_isometric(t_map *p, t_fdf *fdf)
+{
+	float	*s;
+	float	*c;
+
+	s = fdf->rotation_sin;
+	c = fdf->rotation_cos;
+	do_iso_one_axis(p, (float [3][3]){{1, 0, 0},
+		{0, c[0], -s[0]}, {0, s[0], c[0]}});
+	do_iso_one_axis(p, (float [3][3]){{c[1], 0, s[1]},
+		{0, 1, 0}, {-s[1], 0, c[1]}});
+	do_iso_one_axis(p, (float [3][3]){{c[2], -s[2], 0},
+		{s[2], c[2], 0}, {0, 0, 1}});
 }

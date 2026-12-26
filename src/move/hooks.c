@@ -16,6 +16,12 @@ int	key_press_hook(int keycode, t_fdf *fdf)
 {
 	if (keycode == DESTROY_NOTIFY || keycode == HK_ESC)
 		close_event(fdf);
+	advance_rotation(fdf);
+	if (keycode == HK_SUPER_L || keycode == HK_SUPER_R)
+	{
+		reset_event(fdf);
+		return (0);
+	}
 	if (keycode == HK_X)
 		fdf->pressed.x = 1;
 	else if (keycode == HK_Y)
@@ -26,7 +32,10 @@ int	key_press_hook(int keycode, t_fdf *fdf)
 		fdf->pressed.ctrl_l = 1;
 	if (keycode == HK_R && !fdf->pressed.ctrl_l
 		&& fdf->pressed.iso && !is_plus_minus_key(keycode))
+	{
 		fdf->pressed.r = !fdf->pressed.r;
+		fdf->menu_auto_axis = HK_Y;
+	}
 	if (is_plus_minus_key(keycode) && is_xyz_key(fdf->pressed)
 		&& !fdf->pressed.ctrl_l && fdf->pressed.iso && !fdf->pressed.r)
 		rotate_event(fdf, keycode, 5);
@@ -43,6 +52,7 @@ int	key_press_hook(int keycode, t_fdf *fdf)
 
 int	key_release_hook(int keycode, t_fdf *fdf)
 {
+	advance_rotation(fdf);
 	if (keycode == HK_Z && fdf->pressed.z)
 		fdf->pressed.z = 0;
 	else if (keycode == HK_X && fdf->pressed.x)
@@ -56,11 +66,78 @@ int	key_release_hook(int keycode, t_fdf *fdf)
 	return (0);
 }
 
+static void	menu_move(t_fdf *fdf, int x, int y)
+{
+	t_pressed	held;
+	int			direction;
+
+	held = fdf->pressed;
+	if (abs(x - 281) > abs(y - 306))
+		direction = (x < 281) ? HK_LEFT : HK_RIGHT;
+	else
+		direction = (y < 306) ? HK_UP : HK_DOWN;
+	move_event(fdf, direction);
+	fdf->pressed = held;
+}
+
+static int	menu_axis(int x, int first)
+{
+	if (x < first + 19)
+		return (HK_X);
+	if (x < first + 49)
+		return (HK_Y);
+	return (HK_Z);
+}
+
+static void	menu_rotate(t_fdf *fdf, int direction)
+{
+	t_pressed	held;
+
+	if (!fdf->pressed.iso || fdf->pressed.r)
+		return ;
+	held = fdf->pressed;
+	fdf->pressed.x = (fdf->menu_axis == HK_X);
+	fdf->pressed.y = (fdf->menu_axis == HK_Y);
+	fdf->pressed.z = (fdf->menu_axis == HK_Z);
+	rotate_event(fdf, direction, 5);
+	fdf->pressed = held;
+}
+
+static void	menu_command(t_fdf *fdf, int x, int y)
+{
+	int	direction;
+
+	direction = HK_PLUS;
+	if (x >= 283)
+		direction = HK_MINUS;
+	if (y >= 286 && y <= 326 && x >= 262 && x <= 300)
+		menu_move(fdf, x, y);
+	else if (x >= 253 && x <= 309 && y >= 339 && y <= 373)
+		zoom_event(fdf, direction);
+	else if (x >= 253 && x <= 309 && y >= 387 && y <= 421)
+		hight_change_event(fdf, direction);
+	else if (y >= 434 && y <= 469 && x >= 170 && x <= 249)
+		fdf->menu_axis = menu_axis(x, 178);
+	else if (y >= 434 && y <= 469 && x >= 253 && x <= 309)
+		menu_rotate(fdf, direction);
+	else if (fdf->pressed.iso && y >= 483 && y <= 519)
+	{
+		if (x >= 165 && x <= 205)
+			key_press_hook(HK_R, fdf);
+		else if (x >= 215 && x <= 305)
+		{
+			fdf->menu_auto_axis = menu_axis(x, 225);
+			fdf->pressed.r = 1;
+		}
+	}
+}
+
 int	mouse_click_hook(int keycode, int x, int y, t_fdf *fdf)
 {
 	if (keycode == HK_MOUSE_L && x >= 0 && x < fdf->menu_w
 		&& y >= 0 && y < fdf->menu_h)
 	{
+		advance_rotation(fdf);
 		x = x * MENU_W / fdf->menu_w;
 		y = y * MENU_H / fdf->menu_h;
 		if (x >= 34 && x <= 105 && y >= 1166 && y <= 1203)
@@ -71,6 +148,8 @@ int	mouse_click_hook(int keycode, int x, int y, t_fdf *fdf)
 			orthographic_view_event(fdf);
 		else if (x >= 33 && x <= 130 && y >= 796 && y <= 827)
 			isometric_view_event(fdf);
+		else
+			menu_command(fdf, x, y);
 	}
 	return (0);
 }

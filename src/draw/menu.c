@@ -29,7 +29,7 @@ static void	scale_pixels(t_img *dst, t_img *src, t_fdf *fdf, int w, int h)
 		x = 0;
 		while (x < fdf->menu_w)
 		{
-			ft_memcpy(dst_row + x * bytes,
+			memcpy(dst_row + x * bytes,
 				src_row + (x * w / fdf->menu_w) * bytes, bytes);
 			x++;
 		}

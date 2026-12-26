@@ -64,7 +64,7 @@ int	close_event(t_fdf *fdf)
 {
 	fdf->pressed.r = 0;
 	clean_all(fdf);
-	ft_putendl_fd(GREEN "Close the program" RE, 1);
+	puts(GREEN "Close the program" RE);
 	exit(EXIT_SUCCESS);
 	return (0);
 }

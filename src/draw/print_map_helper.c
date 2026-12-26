@@ -27,16 +27,16 @@ void	print_map(t_fdf *fdf, int modificator)
 			if (!modificator)
 			{
 				if (fdf->map[i][j].color == (unsigned int)(-1))
-					ft_printf(RED);
-				ft_printf(" %d,%x " RE, fdf->map[i][j].val, \
+					printf(RED);
+				printf(" %.0f,%x " RE, fdf->map[i][j].val, \
 				fdf->map[i][j].color);
 			}
 			else
-				ft_printf(" %d,%d ", fdf->map[i][j].x, fdf->map[i][j].y);
+				printf(" %.0f,%.0f ", fdf->map[i][j].x, fdf->map[i][j].y);
 		}
-		ft_printf("\n");
+		printf("\n");
 	}
-	ft_printf("\n");
+	printf("\n");
 }
 
 static void	print_one_axis_helper(t_map s, t_map e, t_fdf *fdf)

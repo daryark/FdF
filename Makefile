@@ -6,8 +6,6 @@ include extras/colors.sh
 NAME = fdf
 CC = gcc
 CC_FLAGS = -Wall -Wextra -Werror -O3 -g -MMD -MP
-LIBFT_F = libft
-LIBFT_GIT = https://github.com/daryark/libft.git
 MAPS_F = maps
 MAPS_URL = https://cdn.intra.42.fr/document/document/26195/maps.zip
 
@@ -37,27 +35,27 @@ else
 endif
 
 MLX_LIB = $(MLX_F)/libmlx.a
-LIBFT_LIB = $(LIBFT_F)/libft.a
 
 SRC =	main.c \
 		map.c utils.c set_val.c px_position.c center.c error.c clean.c isometric.c \
 		window.c draw_line_algorithm.c menu.c \
 		hooks.c events.c event_act.c safe_check.c sub_event.c mouse_events.c \
-		print_map_helper.c
+		print_map_helper.c \
+		get_next_line_bonus.c get_next_line_utils_bonus.c
 
 SRC_F = src/
 OBJ_F = obj/
 OBJ = $(addprefix $(OBJ_F),$(SRC:.c=.o))
-VPATH = $(SRC_F) $(SRC_F)utils/ $(SRC_F)move/ $(SRC_F)draw/
+VPATH = $(SRC_F) $(SRC_F)utils/ $(SRC_F)move/ $(SRC_F)draw/ $(SRC_F)get_next_line/
 
 .SILENT:
 all: $(NAME)
 
-$(NAME): $(OBJ) $(MLX_LIB) $(LIBFT_LIB)
+$(NAME): $(OBJ) $(MLX_LIB)
 	$(CC) $(LDFLAGS) -o $@ $^ $(MLX_LIBS) $(LDLIBS)
 	printf '%b\n' "$(GREEN)$$ASCII_ART\n\n———————————————✣ FDF COMPILED ✣————————————\n$(RE)"
 
-$(OBJ_F)%.o: %.c Makefile | $(MLX_F)/$(MLX_BUILD_FILE) $(LIBFT_F)/Makefile
+$(OBJ_F)%.o: %.c Makefile | $(MLX_F)/$(MLX_BUILD_FILE)
 	mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CC_FLAGS) $(CFLAGS) -o $@ -c $<
 	printf '%b' "$(GREEN). $(RE)"
@@ -67,12 +65,8 @@ $(OBJ_F)%.o: %.c Makefile | $(MLX_F)/$(MLX_BUILD_FILE) $(LIBFT_F)/Makefile
 $(MLX_LIB): $(MLX_F)/$(MLX_BUILD_FILE) $(wildcard $(MLX_F)/*.c)
 	$(MAKE) -C $(MLX_F) $(MLX_MAKE_FLAGS) all
 
-$(LIBFT_LIB): FORCE | $(LIBFT_F)/Makefile
-	$(MAKE) -C $(LIBFT_F)
-
 clean:
 	rm -rf $(OBJ_F)
-	if [ -f "$(LIBFT_F)/Makefile" ]; then $(MAKE) -C $(LIBFT_F) fclean; fi
 	if [ -f "$(MLX_F)/$(MLX_BUILD_FILE)" ]; then \
 		$(MAKE) -C $(MLX_F) $(MLX_MAKE_FLAGS) clean; \
 	fi
@@ -85,7 +79,7 @@ fclean: clean
 re: fclean
 	$(MAKE) all
 
-install: $(LIBFT_LIB) $(MLX_LIB)
+install: $(MLX_LIB)
 
 run: $(NAME)
 	./$(NAME) extras/pyramide.fdf
@@ -94,9 +88,6 @@ jul: $(NAME) $(MAPS_F)
 	./$(NAME) $(MAPS_F)/julia.fdf
 
 mlx: $(MLX_LIB)
-
-$(LIBFT_F)/Makefile:
-	git clone "$(LIBFT_GIT)" "$(LIBFT_F)"
 
 $(MLX_F)/$(MLX_BUILD_FILE):
 	@set -e; \
@@ -124,4 +115,4 @@ $(MAPS_F):
 	unzip -qq "$$tmp/maps.zip" -d "$$tmp"; \
 	mv "$$tmp/test_maps" "$@"
 
-.PHONY: all clean fclean re install run jul mlx FORCE
+.PHONY: all clean fclean re install run jul mlx

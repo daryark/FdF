@@ -24,7 +24,6 @@ void	my_mlx_pixel_put(t_img *img, int x, int y, int color)
 
 void	redraw_img(t_fdf *fdf)
 {
-	destroy_img(fdf);
 	reset_map(fdf);
 	transform_map(fdf);
 	center_map(fdf);
@@ -70,16 +69,23 @@ static int	expose_window(t_fdf *fdf)
 	return (present_frame(fdf));
 }
 
-void	img_put(t_fdf *fdf)
+static void	init_image(t_fdf *fdf)
 {
 	fdf->img = malloc(sizeof(t_img));
 	if (is_alloc_err_cleaner(fdf->img, fdf))
 		exit(write(2, "Alloc error in the process\n", 27));
-	fdf->img->img = mlx_new_image(fdf->mlx, fdf->win_w - fdf->menu_w, fdf->win_h);
+	fdf->img->img = mlx_new_image(fdf->mlx, fdf->canvas_w, fdf->win_h);
 	if (is_alloc_err_cleaner(fdf->img->img, fdf))
 		exit(write(2, "Alloc error in the process\n", 27));
 	fdf->img->addr = mlx_get_data_addr(fdf->img->img, &fdf->img->bpp, \
 	&fdf->img->len, &fdf->img->endian);
+}
+
+void	img_put(t_fdf *fdf)
+{
+	if (!fdf->img)
+		init_image(fdf);
+	memset(fdf->img->addr, 0, (size_t)fdf->img->len * fdf->win_h);
 	if (fdf->pressed.vector)
 		print_center_vector_helper(fdf);
 	if (!map_out_of_win(fdf))

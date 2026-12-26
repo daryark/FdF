@@ -44,15 +44,19 @@
 #  endif
 # endif
 
+# include <errno.h>
 # include <fcntl.h>
 # include <stdlib.h>
+# include <stdio.h>
+# include <string.h>
+# include <unistd.h>
 # include <math.h>
 # include <limits.h>
+# include <time.h>
+# include <sys/stat.h>
 
 # include "./keycode.h"
-# include "libft/libft.h"
-# include "libft/src/ft_printf/ft_printf.h"
-# include "libft/src/get_next_line/get_next_line_bonus.h"
+# include "src/get_next_line/get_next_line_bonus.h"
 
 typedef struct s_edge
 {
@@ -114,6 +118,7 @@ typedef struct s_fdf
 	void			*window;
 	int				win_w;
 	int				win_h;
+	int				canvas_w;
 	int				menu_w;
 	int				menu_h;
 	t_img			*img;
@@ -131,6 +136,12 @@ typedef struct s_fdf
 	float			angle_x;
 	float			angle_y;
 	float			angle_z;
+	float			rotation_sin[3];
+	float			rotation_cos[3];
+	double			rotation_tick;
+	double			rotation_frame;
+	int				menu_axis;
+	int				menu_auto_axis;
 
 	t_pressed		pressed; //when event triggered with multiple buttons
 }					t_fdf;
@@ -139,16 +150,14 @@ void			print_map(t_fdf *fdf, int modificator);
 void			print_center_vector_helper(t_fdf *fdf);
 //process
 int				ft_process(char	*file);
-void			parse_file(char *file, t_fdf *fdf);
+int				parse_file(char *file, t_fdf *fdf);
 int				show_in_window(t_fdf *fdf);
 //checkers, cleaners
 int				check_map_format(char *file);
-int				open_err(int fd);
 int				is_alloc_err_cleaner(void *data, t_fdf *fdf);
 void			free_map(t_map **map, int height);
 void			destroy_img(t_fdf *fdf);
 void			clean_all(t_fdf *fdf);
-void			free_lines(char **line_arr);
 void			warning_put(t_fdf *fdf);
 //set defaults
 void			set_default_values(t_fdf *fdf);
@@ -157,9 +166,10 @@ void			reset_screen_values(t_fdf *fdf);
 void			reset_edge(t_edge *p);
 void			reset_map(t_fdf *fdf);
 //utils
-void			map_size(char *file, t_fdf *fdf);
-void			init_map(t_fdf *fdf);
-void			map_dup(t_fdf *fdf);
+int				map_size(char *file, t_fdf *fdf);
+int				init_map(t_fdf *fdf);
+int				map_dup(t_fdf *fdf);
+int				open_map(char *file);
 void			fill_point(char *str_point, t_fdf *fdf, int x, int y);
 unsigned int	ft_set_color(char *str);
 int				minf(float a, float b);
@@ -177,6 +187,7 @@ void			zoom_map_to_win_size(t_fdf *fdf);
 void			calc_offset(t_fdf *fdf);
 void			set_offset(t_map *point, t_fdf *fdf);
 void			center_map(t_fdf *fdf);
+void			prepare_rotation(t_fdf *fdf);
 void			do_isometric(t_map *p, t_fdf *fdf);
 void			transform_map(t_fdf *fdf);
 void			transform_point(t_map *p, t_fdf *fdf);
@@ -196,6 +207,7 @@ void			zoom_event(t_fdf *fdf, int keycode);
 void			move_event(t_fdf *fdf, int keycode);
 void			hight_change_event(t_fdf *fdf, int keycode);
 void			rotate_event(t_fdf *fdf, int keycode, float rot_num);
+void			advance_rotation(t_fdf *fdf);
 int				autorotate_event(t_fdf *fdf);
 void			reset_event(t_fdf *fdf);
 void			vector_show_event(t_fdf *fdf);

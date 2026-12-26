@@ -17,7 +17,7 @@ void	initialize_pointers_null(t_fdf *fdf)
 	fdf->map = NULL;
 	fdf->map_orig = NULL;
 	fdf->img = NULL;
-	ft_bzero(fdf->menu_images, sizeof(fdf->menu_images));
+	memset(fdf->menu_images, 0, sizeof(fdf->menu_images));
 	fdf->menu_bg = NULL;
 	fdf->shown_menu = NULL;
 	fdf->mlx = NULL;
@@ -43,6 +43,10 @@ void	set_default_values(t_fdf *fdf)
 	fdf->width = 0;
 	fdf->height = 0;
 	fdf->zheight = 0;
+	fdf->rotation_tick = 0;
+	fdf->rotation_frame = 0;
+	fdf->menu_axis = HK_Y;
+	fdf->menu_auto_axis = HK_Y;
 	fdf->cx = 0;
 	fdf->cy = 0;
 	fdf->pressed = (t_pressed){.x = 0, .y = 0, .ctrl_l = 0, .vector = 0, \
@@ -55,10 +59,10 @@ void	set_default_values(t_fdf *fdf)
 
 void	reset_edge(t_edge *p)
 {
-	p->x_low = INT_MAX;
-	p->y_low = INT_MAX;
-	p->x_high = INT_MIN;
-	p->y_high = INT_MIN;
+	p->x_low = INFINITY;
+	p->y_low = INFINITY;
+	p->x_high = -INFINITY;
+	p->y_high = -INFINITY;
 	p->real_w = 0;
 	p->real_h = 0;
 }

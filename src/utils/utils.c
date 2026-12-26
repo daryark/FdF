@@ -28,19 +28,19 @@ int	maxf(float a, float b)
 
 void	min_p(t_map *p, t_edge *edge)
 {
-	edge->x_low = minf(p->x, edge->x_low);
-	edge->y_low = minf(p->y, edge->y_low);
+	edge->x_low = fminf(p->x, edge->x_low);
+	edge->y_low = fminf(p->y, edge->y_low);
 }
 
 void	max_p(t_map *p, t_edge *edge)
 {
-	edge->x_high = maxf(p->x, edge->x_high);
-	edge->y_high = maxf(p->y, edge->y_high);
+	edge->x_high = fmaxf(p->x, edge->x_high);
+	edge->y_high = fmaxf(p->y, edge->y_high);
 }
 
 unsigned int	ft_set_color(char *str)
 {
-	int		nb;
+	unsigned int	nb;
 
 	if (!str || !*str)
 		return (0xffffff);
