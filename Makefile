@@ -1,152 +1,127 @@
 include extras/ascii_art.sh
 include extras/colors.sh
 
-#*-------------links for downloads-------------
-MAPS_URL = https://cdn.intra.42.fr/document/document/26195/maps.zip
-MLX_OSX = https://cdn.intra.42.fr/document/document/21666/minilibx_macos_sierra_20161017.tgz
-# MLX_OSX = https://cdn.intra.42.fr/document/document/21664/minilibx_mms_20191025_beta.tgz;
-MLX_LINUX = https://cdn.intra.42.fr/document/document/26198/minilibx-linux.tgz
-LIBFT_GIT = https://github.com/daryark/libft.git
-#* flags
-MLX_LIBS_OSX =  -L$(MLX_F) -lmlx -I$(MLX_F)/mlx.h -framework OpenGL -framework AppKit
-MLX_LIBS_LINUX = -L$(MLX_F) -lmlx_Linux -I$(MLX_F)/mlx.h -lXext -lX11 -lm
-LIBFLAGS = -L$(LIBFT_F) -lft -I$(LIBFT_F) -I$(LIBFT_F)/src/ft_printf/ -I$(LIBFT_F)/src/get_next_line/
-CC_FLAGS = -Wall -Wextra -Werror -O3 -g $(DEPFLAGS)
-DEPFLAGS = -MP -MMD
-CC = gcc
-# maps
-MAPS_F = maps
-MAPS_ARCH = maps.zip
-MLX_ARCH = minilibx.tgz
-# libs
-LIBFT_F = libft
+.DEFAULT_GOAL := all
 
-#*-------------OS dependent flags for libs-------------
-UNAME = $(shell uname -s)
+NAME = fdf
+CC = gcc
+CC_FLAGS = -Wall -Wextra -Werror -O3 -g -MMD -MP
+LIBFT_F = libft
+LIBFT_GIT = https://github.com/daryark/libft.git
+MAPS_F = maps
+MAPS_URL = https://cdn.intra.42.fr/document/document/26195/maps.zip
+
+UNAME := $(shell uname -s)
 ifeq ($(UNAME),Darwin)
-	#*MacOS
-  CC_FLAGS += -DOSX
+  CPPFLAGS += -DOSX
   MLX_F = mlx-osx
-  MLX_URL = $(MLX_OSX)
-  MLX_LIBS = $(MLX_LIBS_OSX)
+  MLX_BUILD_FILE = Makefile
+  MLX_URL = https://cdn.intra.42.fr/document/document/21666/minilibx_macos_sierra_20161017.tgz
+  MLX_LIBS = -framework OpenGL -framework AppKit
 else
-	#*Linux
-  CC_FLAGS += -DLINUX
+  CPPFLAGS += -DLINUX
+  CC_FLAGS += -std=gnu17
   MLX_F = mlx-linux
-  MLX_URL = $(MLX_LINUX)
-  MLX_LIBS = $(MLX_LIBS_LINUX)
+  MLX_BUILD_FILE = Makefile.mk
+  MLX_REV = 631522758909f9f9e0bb0a97e4872e4b3ce38ed0
+  MLX_URL = https://raw.githubusercontent.com/daryark/mlx-linux/$(MLX_REV)/minilibx-linux.tgz
+  MLX_LIBS = -lXext -lX11 -lbsd -lm
+
+  X11_PREFIX ?= $(wildcard $(MLX_F)/.x11)
+  X11_INCLUDE = $(if $(X11_PREFIX),$(abspath $(X11_PREFIX)/include),/usr/include)
+  MLX_MAKE_FLAGS = -f $(MLX_BUILD_FILE) INC="$(X11_INCLUDE)" IFLAGS=-std=gnu17
+  ifneq ($(X11_PREFIX),)
+    CPPFLAGS += -I"$(X11_INCLUDE)"
+    LDFLAGS += -L"$(X11_PREFIX)/lib"
+  endif
 endif
 
+MLX_LIB = $(MLX_F)/libmlx.a
+LIBFT_LIB = $(LIBFT_F)/libft.a
 
-#*-------------COMPILATION-------------
-NAME = fdf
 SRC =	main.c \
 		map.c utils.c set_val.c px_position.c center.c error.c clean.c isometric.c \
 		window.c draw_line_algorithm.c menu.c \
 		hooks.c events.c event_act.c safe_check.c sub_event.c mouse_events.c \
 		print_map_helper.c
 
-OBJ = $(addprefix $(OBJ_F), $(SRC:%.c=%.o))
-VPATH = $(SRC_F) $(SRC_F)utils/ $(SRC_F)move/ $(SRC_F)draw/
 SRC_F = src/
 OBJ_F = obj/
-
-
+OBJ = $(addprefix $(OBJ_F),$(SRC:.c=.o))
+VPATH = $(SRC_F) $(SRC_F)utils/ $(SRC_F)move/ $(SRC_F)draw/
 
 .SILENT:
 all: $(NAME)
 
-$(NAME): $(MLX_F) $(LIBFT_F) $(MAPS_F) $(OBJ)
-	make mlx;
-	$(MAKE) -C $(LIBFT_F)
-	$(CC) -o $@ $(OBJ) $(MLX_LIBS) $(LIBFLAGS)
-	@echo "$(GREEN)$$ASCII_ART\n\n———————————————✣ FDF COMPILED ✣————————————\n$(RE)"
+$(NAME): $(OBJ) $(MLX_LIB) $(LIBFT_LIB)
+	$(CC) $(LDFLAGS) -o $@ $^ $(MLX_LIBS) $(LDLIBS)
+	printf '%b\n' "$(GREEN)$$ASCII_ART\n\n———————————————✣ FDF COMPILED ✣————————————\n$(RE)"
 
-$(OBJ_F)%.o: %.c fdf.h keycode.h Makefile
+$(OBJ_F)%.o: %.c Makefile | $(MLX_F)/$(MLX_BUILD_FILE) $(LIBFT_F)/Makefile
 	mkdir -p $(@D)
-	$(CC) $(CC_FLAGS) -o $@ -c $<
-	@printf "$(GREEN). $(RE)"
+	$(CC) $(CPPFLAGS) $(CC_FLAGS) $(CFLAGS) -o $@ -c $<
+	printf '%b' "$(GREEN). $(RE)"
+
+-include $(OBJ:.o=.d)
+
+$(MLX_LIB): $(MLX_F)/$(MLX_BUILD_FILE) $(wildcard $(MLX_F)/*.c)
+	$(MAKE) -C $(MLX_F) $(MLX_MAKE_FLAGS) all
+
+$(LIBFT_LIB): FORCE | $(LIBFT_F)/Makefile
+	$(MAKE) -C $(LIBFT_F)
 
 clean:
-	clear;
 	rm -rf $(OBJ_F)
-	$(MAKE) -C $(LIBFT_F) fclean;
-	$(MAKE) -C $(MLX_F) clean;
-	@echo "$(YELLOW)\n CLEAN FDF		🧹✨$(RE)"
+	if [ -f "$(LIBFT_F)/Makefile" ]; then $(MAKE) -C $(LIBFT_F) fclean; fi
+	if [ -f "$(MLX_F)/$(MLX_BUILD_FILE)" ]; then \
+		$(MAKE) -C $(MLX_F) $(MLX_MAKE_FLAGS) clean; \
+	fi
+	printf '%b\n' "$(YELLOW)\n CLEAN FDF\t\t🧹✨$(RE)"
 
-fclean:	clean
+fclean: clean
 	rm -f $(NAME)
-	@echo "$(YELLOW)FCLEAN FDF		🧹✨\n$(RE)"
+	printf '%b\n' "$(YELLOW)FCLEAN FDF\t\t🧹✨\n$(RE)"
 
-re:	fclean all
+re: fclean
+	$(MAKE) all
 
-
-
-
-
-#*-------------extra functional-------------
-install: $(LIBFT_F) $(MAPS_F) $(MLX_F)
+install: $(LIBFT_LIB) $(MLX_LIB)
 
 run: $(NAME)
 	./$(NAME) extras/pyramide.fdf
 
-jul: $(NAME)
-	./$(NAME) maps/julia.fdf
+jul: $(NAME) $(MAPS_F)
+	./$(NAME) $(MAPS_F)/julia.fdf
 
+mlx: $(MLX_LIB)
 
-#make mlx
-mlx:
-	@if [ ! -d "$(MLX_F)" ] || [ ! -f "$(MLX_F)/libmlx.a" ]; then \
-		echo "$(GREEN)\nCompiling $(MLX_F) ...$(RE)"; \
-		$(MAKE) -C $(MLX_F) > /dev/null 2>&1; \
-		echo "$(GREEN)\n$(MLX_F) compiled successfully$(RE)"; \
-	fi
+$(LIBFT_F)/Makefile:
+	git clone "$(LIBFT_GIT)" "$(LIBFT_F)"
 
-#*-------------install (libft from git link, mlx and maps from intra)-------------
-$(LIBFT_F):
-	if [ ! -d $(LIBFT_F) ]; then \
-		echo "$(YELLOW)\nDownloading $(LIBFT_F) ...$(RE)"; \
-		git clone $(LIBFT_GIT) $(LIBFT_F); \
-	fi
-
-$(MLX_F):
-	if [ ! -d $(MLX_F) ]; then \
-		echo "$(YELLOW)\n\nDownloading $(MLX_F) ...$(RE)"; \
-		curl -sS -o $(MLX_ARCH) $(MLX_URL); \
-		tar -xvf $(MLX_ARCH) -C ./ > /dev/null; \
-		rm $(MLX_ARCH); \
-		mv minilibx* $(MLX_F); \
-	fi
+$(MLX_F)/$(MLX_BUILD_FILE):
+	@set -e; \
+	if [ -e "$(MLX_F)" ]; then \
+		printf '%s\n' "Missing $@. Move the incomplete $(MLX_F) directory and retry." >&2; \
+		exit 1; \
+	fi; \
+	tmp=$$(mktemp -d ./.mlx.XXXXXX); \
+	trap 'rm -rf "$$tmp"' EXIT; \
+	curl -fLSs "$(MLX_URL)" -o "$$tmp/minilibx.tgz"; \
+	mkdir "$$tmp/src"; \
+	tar -xzf "$$tmp/minilibx.tgz" \
+		--exclude='*/.git' --strip-components=1 -C "$$tmp/src"; \
+	test -f "$$tmp/src/mlx.h" && test -f "$$tmp/src/$(MLX_BUILD_FILE)" || { \
+		printf '%s\n' "The MiniLibX archive does not contain mlx.h and $(MLX_BUILD_FILE)." >&2; \
+		exit 1; \
+	}; \
+	mv "$$tmp/src" "$(MLX_F)"
 
 $(MAPS_F):
-	if	[ ! -d "$(MAPS_F)" ]; then \
-			echo "$(YELLOW)\nDownloading $(MAPS_F) ...$(RE)"; \
-			curl -sS -o $(MAPS_ARCH) $(MAPS_URL); \
-			unzip -qq $(MAPS_ARCH); \
-			rm $(MAPS_ARCH); \
-			rm -r __MACOSX; \
-			mv test_maps $@; \
-		fi
+	set -e; \
+	tmp=$$(mktemp -d ./.maps.XXXXXX); \
+	trap 'rm -rf "$$tmp"' EXIT; \
+	curl -fLSs "$(MAPS_URL)" -o "$$tmp/maps.zip"; \
+	unzip -qq "$$tmp/maps.zip" -d "$$tmp"; \
+	mv "$$tmp/test_maps" "$@"
 
-.PHONY:	all clean fclean re run uninstall instal mlx
-
-
-
-
-
-
-#  -g flag in cc flags is helpful when you need to debug program
-# as it allows to trace execution of the program back to the original source code.
-
-#preprocessor definition, define macros name, used in .h files depending on OS
-#   CC_FLAGS += -D OSX
-
-# -s silent, -S show-error, -o output download into MLX_ARCH, from MLX_URL
-# curl -sS -o $(MLX_ARCH) $(MLX_URL)
-
-# $(CC) -o $@ $(OBJ) $(MLX_LIBS) $(LIBFLAGS) - the libs included in the proj, must always be written after the final object that needs these libs,
-#  so the compiler can go and search further in the line for the path where these needed libs are located and find them
-
-#-I is used to specify where to find the .h files for the library. You need this to include the library's function declarations and definitions in your code.
-#-L is used to specify where to find the compiled library (.a, .dylib, .lib) files. You need this so that the linker knows where to find the actual code for the library functions.
-#-l is used to specify which library to link against, NAME (without lib (libft.a => -lft)). You need this so that the linker knows which library file to include in the final executable.
+.PHONY: all clean fclean re install run jul mlx FORCE
