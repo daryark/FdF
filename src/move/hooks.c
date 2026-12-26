@@ -58,9 +58,11 @@ int	key_release_hook(int keycode, t_fdf *fdf)
 
 int	mouse_click_hook(int keycode, int x, int y, t_fdf *fdf)
 {
-	(void)fdf;
-	if (keycode == HK_MOUSE_L)
+	if (keycode == HK_MOUSE_L && x >= 0 && x < fdf->menu_w
+		&& y >= 0 && y < fdf->menu_h)
 	{
+		x = x * MENU_W / fdf->menu_w;
+		y = y * MENU_H / fdf->menu_h;
 		if (x >= 34 && x <= 105 && y >= 1166 && y <= 1203)
 			reset_event(fdf);
 		else if (x >= 220 && x <= 306 && y >= 580 && y <= 613)

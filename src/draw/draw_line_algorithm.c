@@ -49,12 +49,14 @@ static void	draw_line_pixels(t_map a, t_map b, t_fdf *fdf, int swap)
 	{
 		d_value = (int)(a.y + (fdf->slope * (i - a.x)));
 		cur_clr = interpolate_color(i, a, b);
-		if (((i >= 0 && i < WIN_W) && (d_value >= 0 && d_value < WIN_H))
+		if ((i >= fdf->menu_w && i < fdf->win_w
+				&& d_value >= 0 && d_value < fdf->win_h)
 			&& !swap)
-			my_mlx_pixel_put(fdf->img, i, d_value, cur_clr);
-		else if ((d_value >= 0 && d_value < WIN_W) && (i >= 0 && i < WIN_H)
+			my_mlx_pixel_put(fdf->img, i - fdf->menu_w, d_value, cur_clr);
+		else if (d_value >= fdf->menu_w && d_value < fdf->win_w
+			&& i >= 0 && i < fdf->win_h
 			&& swap)
-			my_mlx_pixel_put(fdf->img, d_value, i, cur_clr);
+			my_mlx_pixel_put(fdf->img, d_value - fdf->menu_w, i, cur_clr);
 		i++;
 	}
 }

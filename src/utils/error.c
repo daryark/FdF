@@ -61,9 +61,11 @@ int	is_alloc_err_cleaner(void *data, t_fdf *fdf)
 void	warning_put(t_fdf *fdf)
 {
 	if (fdf->zoom == 1)
-		mlx_string_put(fdf->mlx, fdf->window, 30, WIN_H - 30, 0x928686, \
+		mlx_string_put(fdf->mlx, fdf->window, fdf->menu_w + 30, \
+			fdf->win_h - 30, 0x928686, \
 			"Map smallest size, zoom = 1.0");
 	else if (fdf->zoom == 1000)
-		mlx_string_put(fdf->mlx, fdf->window, 30, WIN_H - 30, 0x928686, \
+		mlx_string_put(fdf->mlx, fdf->window, fdf->menu_w + 30, \
+			fdf->win_h - 30, 0x928686, \
 			"Map biggest size, zoom = 1000.0");
 }

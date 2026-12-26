@@ -70,8 +70,8 @@ void	find_map_edges(t_fdf *fdf)
 void	calc_offset(t_fdf *fdf)
 {
 	find_center(fdf);
-	fdf->offset_x = ((WIN_W - PADDING * 2 - MENU_W) / 2) \
-	- fdf->cx + MENU_W + PADDING;
-	fdf->offset_y = ((WIN_H - PADDING * 2) / 2) - fdf->cy \
+	fdf->offset_x = ((fdf->win_w - PADDING * 2 - fdf->menu_w) / 2) \
+	- fdf->cx + fdf->menu_w + PADDING;
+	fdf->offset_y = ((fdf->win_h - PADDING * 2) / 2) - fdf->cy \
 	+ PADDING;
 }

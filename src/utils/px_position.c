@@ -18,9 +18,9 @@ void	adjust_zoom(t_fdf *fdf)
 	float	potential_zoom_y;
 
 	find_map_edges(fdf);
-	potential_zoom_x = (float)(WIN_W - PADDING * 2 - MENU_W) / \
+	potential_zoom_x = (float)(fdf->win_w - PADDING * 2 - fdf->menu_w) / \
 	(float)fdf->edge.real_w;
-	potential_zoom_y = (float)(WIN_H - PADDING * 2) / \
+	potential_zoom_y = (float)(fdf->win_h - PADDING * 2) / \
 	(float)fdf->edge.real_h;
 	if (potential_zoom_x < potential_zoom_y)
 		fdf->zoom *= potential_zoom_x;

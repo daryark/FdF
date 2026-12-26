@@ -25,6 +25,7 @@
 # endif
 
 # define MENU_W 350
+# define MENU_H 1300
 # define PADDING	10
 
 # ifndef WIN_W
@@ -111,9 +112,14 @@ typedef struct s_fdf
 
 	void			*mlx;
 	void			*window;
+	int				win_w;
+	int				win_h;
+	int				menu_w;
+	int				menu_h;
 	t_img			*img;
-	t_img			*menu;
-	void			*m;
+	void			*menu_images[4];
+	void			*menu_bg;
+	void			*shown_menu;
 
 	float			slope;
 	float			zoom;
@@ -177,9 +183,9 @@ void			transform_point(t_map *p, t_fdf *fdf);
 //window
 void			img_put(t_fdf *fdf);
 void			menu_put(t_fdf *fdf);
+void			menu_destroy(t_fdf *fdf);
 void			draw_line_algorithm(t_map a, t_map b, t_fdf *fdf);
 void			my_mlx_pixel_put(t_img *img, int x, int y, int color);
-void			fill_bg(int width, int height, t_map start, t_img *img);
 void			redraw_img(t_fdf *fdf);
 //hooks
 int				key_press_hook(int keycode, t_fdf *fdf);

@@ -43,6 +43,29 @@ void	parse_file(char *file, t_fdf *fdf)
 	}
 }
 
+static void	set_window_size(t_fdf *fdf)
+{
+#ifdef LINUX
+	int	screen_w;
+	int	screen_h;
+
+	screen_w = 0;
+	screen_h = 0;
+	mlx_get_screen_size(fdf->mlx, &screen_w, &screen_h);
+	if (screen_w > 64 && screen_h > 96)
+	{
+		fdf->win_w = minf(WIN_W, screen_w - 64);
+		fdf->win_h = minf(WIN_H, screen_h - 96);
+		return ;
+	}
+	fdf->win_w = minf(WIN_W, 1280);
+	fdf->win_h = minf(WIN_H, 720);
+#else
+	fdf->win_w = WIN_W;
+	fdf->win_h = WIN_H;
+#endif
+}
+
 int	ft_process(char	*file)
 {
 	t_fdf	fdf;
@@ -56,6 +79,13 @@ int	ft_process(char	*file)
 	if (!fdf.map_orig)
 		return (1);
 	map_z_height(&fdf);
+	fdf.mlx = mlx_init();
+	if (is_alloc_err_cleaner(fdf.mlx, &fdf))
+		return (1);
+	set_window_size(&fdf);
+	fdf.menu_h = minf(MENU_H, fdf.win_h);
+	fdf.menu_h = minf(fdf.menu_h, maxf(1, fdf.win_w / 2) * MENU_H / MENU_W);
+	fdf.menu_w = maxf(1, MENU_W * fdf.menu_h / MENU_H);
 	transform_map(&fdf);
 	zoom_map_to_win_size(&fdf);
 	center_map(&fdf);

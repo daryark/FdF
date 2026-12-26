@@ -17,7 +17,9 @@ void	initialize_pointers_null(t_fdf *fdf)
 	fdf->map = NULL;
 	fdf->map_orig = NULL;
 	fdf->img = NULL;
-	fdf->menu = NULL;
+	ft_bzero(fdf->menu_images, sizeof(fdf->menu_images));
+	fdf->menu_bg = NULL;
+	fdf->shown_menu = NULL;
 	fdf->mlx = NULL;
 	fdf->window = NULL;
 }

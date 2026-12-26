@@ -15,8 +15,8 @@
 int	map_out_of_win(t_fdf *fdf)
 {
 	find_map_edges(fdf);
-	if (fdf->edge.y_high <= 0 || fdf->edge.y_low >= WIN_H
-		|| fdf->edge.x_high <= 0 || fdf->edge.x_low >= WIN_W)
+	if (fdf->edge.y_high <= 0 || fdf->edge.y_low >= fdf->win_h
+		|| fdf->edge.x_high <= fdf->menu_w || fdf->edge.x_low >= fdf->win_w)
 		return (1);
 	return (0);
 }
@@ -24,9 +24,9 @@ int	map_out_of_win(t_fdf *fdf)
 int	is_relevant_shift(t_fdf *fdf)
 {
 	if (!(fdf->edge.y_high <= 0 && fdf->pressed.up)
-		&& !(fdf->edge.y_low >= WIN_H && fdf->pressed.down)
-		&& !(fdf->edge.x_high <= 0 && fdf->pressed.left)
-		&& !(fdf->edge.x_low >= WIN_W && fdf->pressed.right))
+		&& !(fdf->edge.y_low >= fdf->win_h && fdf->pressed.down)
+		&& !(fdf->edge.x_high <= fdf->menu_w && fdf->pressed.left)
+		&& !(fdf->edge.x_low >= fdf->win_w && fdf->pressed.right))
 		return (1);
 	return (0);
 }

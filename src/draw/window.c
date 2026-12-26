@@ -55,36 +55,45 @@ static void	draw_map(t_fdf *fdf)
 	}
 }
 
+static int	present_frame(t_fdf *fdf)
+{
+	mlx_put_image_to_window(fdf->mlx, fdf->window, fdf->img->img, fdf->menu_w, 0);
+	menu_put(fdf);
+	warning_put(fdf);
+	mlx_do_sync(fdf->mlx);
+	return (0);
+}
+
+static int	expose_window(t_fdf *fdf)
+{
+	fdf->shown_menu = NULL;
+	return (present_frame(fdf));
+}
+
 void	img_put(t_fdf *fdf)
 {
 	fdf->img = malloc(sizeof(t_img));
-	fdf->menu = malloc(sizeof(t_img));
-	fdf->img->img = NULL;
-	fdf->menu->img = NULL;
-	if (is_alloc_err_cleaner(fdf->img, fdf)
-		|| is_alloc_err_cleaner(fdf->menu, fdf))
+	if (is_alloc_err_cleaner(fdf->img, fdf))
 		exit(write(2, "Alloc error in the process\n", 27));
-	fdf->img->img = mlx_new_image(fdf->mlx, WIN_W, WIN_H);
+	fdf->img->img = mlx_new_image(fdf->mlx, fdf->win_w - fdf->menu_w, fdf->win_h);
+	if (is_alloc_err_cleaner(fdf->img->img, fdf))
+		exit(write(2, "Alloc error in the process\n", 27));
 	fdf->img->addr = mlx_get_data_addr(fdf->img->img, &fdf->img->bpp, \
 	&fdf->img->len, &fdf->img->endian);
 	if (fdf->pressed.vector)
 		print_center_vector_helper(fdf);
 	if (!map_out_of_win(fdf))
 		draw_map(fdf);
-	mlx_put_image_to_window(fdf->mlx, fdf->window, fdf->img->img, 0, 0);
-	menu_put(fdf);
-	mlx_do_sync(fdf->mlx);
+	present_frame(fdf);
 }
 
 int	show_in_window(t_fdf *fdf)
 {
-	fdf->mlx = mlx_init();
-	if (is_alloc_err_cleaner(fdf->mlx, fdf))
-		return (0);
-	fdf->window = mlx_new_window(fdf->mlx, WIN_W, WIN_H, "FdF");
+	fdf->window = mlx_new_window(fdf->mlx, fdf->win_w, fdf->win_h, "FdF");
 	if (is_alloc_err_cleaner(fdf->window, fdf))
 		return (0);
 	img_put(fdf);
+	mlx_expose_hook(fdf->window, expose_window, fdf);
 	mlx_mouse_hook(fdf->window, mouse_click_hook, fdf);
 	mlx_hook(fdf->window, DESTROY_NOTIFY, NOEVENT_MASK, close_event, fdf);
 	mlx_hook(fdf->window, KEY_PRESS, KEY_PRESS_MASK, key_press_hook, fdf);
