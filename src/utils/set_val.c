@@ -36,6 +36,8 @@ void	reset_screen_values(t_fdf *fdf)
 	fdf->angle_x = 30;
 	fdf->angle_y = 330;
 	fdf->angle_z = 30;
+	fdf->ortho_x = 0;
+	fdf->ortho_y = 0;
 }
 
 void	set_default_values(t_fdf *fdf)

@@ -12,17 +12,42 @@
 
 #include "../../fdf.h"
 
+static int	normalize_keycode(int keycode)
+{
+#ifdef LINUX
+	if (keycode == XK_plus || keycode == XK_KP_Add || keycode == XK_KP_Equal)
+		return (HK_PLUS);
+	if (keycode == XK_KP_Subtract)
+		return (HK_MINUS);
+	if (keycode == XK_Cyrillic_che)
+		return (HK_X);
+	if (keycode == XK_Cyrillic_en)
+		return (HK_Y);
+	if (keycode == XK_Cyrillic_ya)
+		return (HK_Z);
+	if (keycode == XK_Cyrillic_ka)
+		return (HK_R);
+	if (keycode == XK_Cyrillic_sha)
+		return (HK_I);
+	if (keycode == XK_Cyrillic_shcha)
+		return (HK_O);
+#endif
+	return (keycode);
+}
+
 int	key_press_hook(int keycode, t_fdf *fdf)
 {
+	keycode = normalize_keycode(keycode);
 	if (keycode == DESTROY_NOTIFY || keycode == HK_ESC)
 		close_event(fdf);
 	advance_rotation(fdf);
-	if (keycode == HK_SUPER_L || keycode == HK_SUPER_R)
-	{
+	if (keycode == HK_I)
+		isometric_view_event(fdf);
+	else if (keycode == HK_O)
+		orthographic_view_event(fdf);
+	else if (keycode == HK_DELETE || keycode == HK_ALT_DELETE)
 		reset_event(fdf);
-		return (0);
-	}
-	if (keycode == HK_X)
+	else if (keycode == HK_X)
 		fdf->pressed.x = 1;
 	else if (keycode == HK_Y)
 		fdf->pressed.y = 1;
@@ -37,7 +62,7 @@ int	key_press_hook(int keycode, t_fdf *fdf)
 		fdf->menu_auto_axis = HK_Y;
 	}
 	if (is_plus_minus_key(keycode) && is_xyz_key(fdf->pressed)
-		&& !fdf->pressed.ctrl_l && fdf->pressed.iso && !fdf->pressed.r)
+		&& !fdf->pressed.ctrl_l && (fdf->pressed.ortho || !fdf->pressed.r))
 		rotate_event(fdf, keycode, 5);
 	if (is_plus_minus_key(keycode) && fdf->pressed.ctrl_l
 		&& !is_xyz_key(fdf->pressed))
@@ -52,6 +77,7 @@ int	key_press_hook(int keycode, t_fdf *fdf)
 
 int	key_release_hook(int keycode, t_fdf *fdf)
 {
+	keycode = normalize_keycode(keycode);
 	advance_rotation(fdf);
 	if (keycode == HK_Z && fdf->pressed.z)
 		fdf->pressed.z = 0;
@@ -93,7 +119,7 @@ static void	menu_rotate(t_fdf *fdf, int direction)
 {
 	t_pressed	held;
 
-	if (!fdf->pressed.iso || fdf->pressed.r)
+	if (fdf->pressed.iso && fdf->pressed.r)
 		return ;
 	held = fdf->pressed;
 	fdf->pressed.x = (fdf->menu_axis == HK_X);

@@ -21,11 +21,13 @@ Run:
 - Rotate                    X/Y/Z and +/- (multi rotation supported)
 - Autorotation              R, R and (X/Z) - (optional can subrotate ohter axis), Y - default rotation axis
 
-- Vectors                   Click in menu (on/off the vector helpers)
-- Reset                     Click in menu (resets positioning and the angles of rotation)
-- Isometric / Orthographic  Click in menu (Projection types)
+- Vectors                   on/off the vector helpers
+- Reset                     Delete button, resets everything (except Autorotation) to default, and returns to Isometric view.
+- Isometric / Orthographic[^1]  I, O keys, Projection types change
 
 - Esc / CloseWin button     Exit the program
+
+[^1]: Orthographic rotation is 2D view and supports only X/Z rotations. Autorotation is not supported in orthographic view.
 
 
 

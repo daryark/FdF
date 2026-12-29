@@ -14,12 +14,24 @@
 
 void	rotate_event(t_fdf *fdf, int keycode, float rot_num)
 {
-	if (fdf->pressed.x)
-		angle_change(&fdf->angle_x, keycode, rot_num);
-	if (fdf->pressed.y)
-		angle_change(&fdf->angle_y, keycode, rot_num);
-	if (fdf->pressed.z)
-		angle_change(&fdf->angle_z, keycode, rot_num);
+	if (fdf->pressed.ortho)
+	{
+		if (!fdf->pressed.x && !fdf->pressed.y)
+			return ;
+		if (fdf->pressed.x)
+			angle_change(&fdf->ortho_x, keycode, rot_num);
+		if (fdf->pressed.y)
+			angle_change(&fdf->ortho_y, keycode, rot_num);
+	}
+	else
+	{
+		if (fdf->pressed.x)
+			angle_change(&fdf->angle_x, keycode, rot_num);
+		if (fdf->pressed.y)
+			angle_change(&fdf->angle_y, keycode, rot_num);
+		if (fdf->pressed.z)
+			angle_change(&fdf->angle_z, keycode, rot_num);
+	}
 	redraw_img(fdf);
 }
 

@@ -18,17 +18,19 @@
 # ifdef LINUX
 #  include <X11/X.h>
 #  include <X11/keysym.h>
-#  define HK_SUPER_L        XK_Super_L
-#  define HK_SUPER_R        XK_Super_R
-#  define HK_Z              122
-#  define HK_X              120
-#  define HK_Y              121
+#  define HK_I              XK_i
+#  define HK_O              XK_o
+#  define HK_DELETE         XK_Delete
+#  define HK_ALT_DELETE     XK_KP_Delete
+#  define HK_Z              XK_z
+#  define HK_X              XK_x
+#  define HK_Y              XK_y
 #  define HK_CTRL_L         65507
-#  define HK_R              114
+#  define HK_R              XK_r
 #  define HK_MOUSE_L        1//?define value
 #  define HK_ESC            65307
-#  define HK_PLUS           61
-#  define HK_MINUS          45
+#  define HK_PLUS           XK_equal
+#  define HK_MINUS          XK_minus
 #  define HK_UP             65362
 #  define HK_DOWN           65364
 #  define HK_LEFT           65361
@@ -46,8 +48,10 @@
 // #  define MOUSE_WHEEL_MASK  Button3MotionMask
 // #  define MOUSE_MOVE_MASK   MouseMoveMask
 # else
-#  define HK_SUPER_L        259
-#  define HK_SUPER_R        260
+#  define HK_I              34
+#  define HK_O              31
+#  define HK_DELETE         51
+#  define HK_ALT_DELETE     117
 #  define HK_Z              6
 #  define HK_X              7
 #  define HK_Y              16

@@ -136,6 +136,8 @@ typedef struct s_fdf
 	float			angle_x;
 	float			angle_y;
 	float			angle_z;
+	float			ortho_x;
+	float			ortho_y;
 	float			rotation_sin[3];
 	float			rotation_cos[3];
 	double			rotation_tick;

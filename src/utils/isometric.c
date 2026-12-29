@@ -44,8 +44,8 @@ void	prepare_rotation(t_fdf *fdf)
 	a_z = fdf->angle_z;
 	if (fdf->pressed.ortho)
 	{
-		a_x = 90;
-		a_y = 0;
+		a_x = fdf->ortho_x;
+		a_y = fdf->ortho_y;
 		a_z = 0;
 	}
 	angles_to_rad(&a_x, &a_y, &a_z);
@@ -57,6 +57,17 @@ void	prepare_rotation(t_fdf *fdf)
 	fdf->rotation_cos[2] = cos(a_z);
 }
 
+static void	project_ortho(t_map *p, const float *s, const float *c)
+{
+	float	screen_y;
+
+	// Spin the flat X/Z view, then tilt it around the horizontal screen axis.
+	screen_y = p->x * s[1] - p->val * c[1];
+	p->x = p->x * c[1] + p->val * s[1];
+	p->y = screen_y * c[0];
+	p->val = screen_y * s[0];
+}
+
 void	do_isometric(t_map *p, t_fdf *fdf)
 {
 	float	*s;
@@ -64,6 +75,11 @@ void	do_isometric(t_map *p, t_fdf *fdf)
 
 	s = fdf->rotation_sin;
 	c = fdf->rotation_cos;
+	if (fdf->pressed.ortho)
+	{
+		project_ortho(p, s, c);
+		return ;
+	}
 	do_iso_one_axis(p, (float [3][3]){{1, 0, 0},
 		{0, c[0], -s[0]}, {0, s[0], c[0]}});
 	do_iso_one_axis(p, (float [3][3]){{c[1], 0, s[1]},
